@@ -1,10 +1,10 @@
 export const personal = {
   name: "Arnav Karwa",
-  headline: "Building practical full-stack and AI products",
+  headline: "Building practical AI systems and full-stack products",
   intro:
-    "I build fast, practical products where engineering depth meets real-world execution.",
+    "AI Engineer & Software Developer building reliable AI workflows, computer vision pipelines, and scalable web apps.",
   summary:
-    "Computer Science (AI & DS) student at MIT-WPU. I ship across full-stack, data, and AI systems with the same discipline I bring from karate and competitive sports.",
+    "Final-year B.Tech CSE (AI & DS) student at MIT-WPU (CGPA: 8.71). I build across agentic AI, MCP tooling, computer vision, backend engineering, and full-stack web applications.",
   location: "Pune, India",
   email: "arnavkarwa07@gmail.com",
   portrait: "ME.jpeg",
@@ -15,26 +15,73 @@ export const personal = {
     boardgameMeetupsInstagram:
       "https://www.instagram.com/boardgame_meetups_pune/",
   },
+  education: {
+    institution: "MIT-WPU",
+    degree: "B.Tech in Computer Science and Engineering (AI & Data Science)",
+    cgpa: "8.71",
+    dates: "2023 - 2027",
+    location: "Pune, India",
+  },
+  certificationsUrl:
+    "https://drive.google.com/drive/folders/1UUnKbcSV63gmzua3gojkGaS3lNDLu6CN?usp=sharing",
+  certifications: [
+    {
+      title: "Kaggle 5-Day AI Agents Intensive Course with Google",
+      date: "Dec 2025",
+    },
+    {
+      title: "AWS APAC Solutions Architecture Virtual Experience (Forage)",
+      date: "Oct 2025",
+    },
+    {
+      title: "Google Gen AI Academy",
+      date: "Sep 2025",
+    },
+  ],
   traits: ["Fast execution", "Clear communication", "Reliable delivery"],
+  highlights: [
+    {
+      value: "4",
+      label: "Internships",
+      note: "bizAmica, LegitReach, Harbinger & IAM",
+    },
+    {
+      value: "98%+",
+      label: "YOLO mAP@50",
+      note: "Financial doc field extraction",
+    },
+    {
+      value: "23k+",
+      label: "Community",
+      note: "BoardGame Meetups Pune · 45+ meetups",
+    },
+    {
+      value: "23",
+      label: "Projects",
+      note: "6 featured across AI, MCP & full-stack",
+    },
+  ],
 };
 
 export const landingCards = [
   {
     title: "Experience",
     path: "/experience",
-    description: "Internships, product ownership, and measurable outcomes.",
+    description:
+      "Internships, education, certifications, and measurable outcomes.",
     accent: "var(--accent-cobalt)",
   },
   {
     title: "Projects",
     path: "/projects",
-    description: "Case-study driven builds across full-stack and AI/ML.",
+    description: "Featured builds across agentic AI, MCP, CV, and full-stack.",
     accent: "var(--accent-ember)",
   },
   {
     title: "Skills",
     path: "/skills",
-    description: "An interactive map of my technical stack and growth arcs.",
+    description:
+      "An interactive map of my languages, AI stack, and engineering tools.",
     accent: "var(--accent-forest)",
   },
 ];

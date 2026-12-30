@@ -2,21 +2,34 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ProjectsCarousel from "../components/ProjectsCarousel";
 import { personal } from "../data/personalData";
-import { additionalProjects, featuredProjects } from "../data/projectsData";
+import {
+  additionalProjects,
+  featuredProjects,
+  projectCategories,
+} from "../data/projectsData";
+
+const ALL_CATEGORY = "All";
 
 function ProjectsPage() {
   const [showAll, setShowAll] = useState(false);
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
 
   const archiveProjects = useMemo(() => {
     const featuredSlugs = new Set(
       featuredProjects.map((project) => project.slug),
     );
     const priorityOrder = new Map([
-      ["defectfill", 1],
-      ["stockpilot", 2],
-      ["multiplayer-server", 3],
-      ["face-recognition-system", 4],
-      ["ai-course-recommendation-system", 5],
+      ["pattern-recognition-speech", 1],
+      ["courtos", 2],
+      ["themonitor", 3],
+      ["stockpilot", 4],
+      ["nyayalens-ai", 5],
+      ["dynamic-finance-agent", 6],
+      ["uidai-geospatial-equity", 7],
+      ["clausecraft", 8],
+      ["defectfill", 9],
+      ["multiplayer-server", 10],
+      ["face-recognition-system", 11],
     ]);
 
     return additionalProjects
@@ -28,9 +41,34 @@ function ProjectsPage() {
       });
   }, []);
 
-  const visibleArchive = showAll
-    ? archiveProjects
-    : archiveProjects.slice(0, 5);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    counts.set(ALL_CATEGORY, archiveProjects.length);
+    for (const category of projectCategories) {
+      counts.set(category, 0);
+    }
+    for (const project of archiveProjects) {
+      counts.set(project.category, (counts.get(project.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [archiveProjects]);
+
+  const filterOptions = [ALL_CATEGORY, ...projectCategories];
+
+  const filteredArchive = useMemo(() => {
+    if (activeCategory === ALL_CATEGORY) {
+      return archiveProjects;
+    }
+
+    return archiveProjects.filter(
+      (project) => project.category === activeCategory,
+    );
+  }, [activeCategory, archiveProjects]);
+
+  const visibleArchive =
+    activeCategory === ALL_CATEGORY && !showAll
+      ? filteredArchive.slice(0, 5)
+      : filteredArchive;
 
   return (
     <div className="page projects-page">
@@ -44,25 +82,68 @@ function ProjectsPage() {
 
       <section className="project-grid-section">
         <h2>More Projects</h2>
-        <div className="project-list" role="list">
-          {visibleArchive.map((project, index) => (
-            <Link
-              key={project.slug}
-              to={`/projects/${project.slug}`}
-              className="project-list-row"
-              data-stagger={index}
-              role="listitem"
-            >
-              <div>
-                <h3>{project.title}</h3>
-                <p>{project.oneLiner}</p>
-              </div>
-              <span className="inline-link">View project</span>
-            </Link>
-          ))}
+        <div
+          className="project-filters"
+          role="group"
+          aria-label="Filter projects by category"
+        >
+          {filterOptions.map((category) => {
+            const isActive = activeCategory === category;
+            const count = categoryCounts.get(category) ?? 0;
+
+            return (
+              <button
+                key={category}
+                type="button"
+                className={`project-filter-btn${isActive ? " is-active" : ""}`}
+                aria-pressed={isActive}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category} ({count})
+              </button>
+            );
+          })}
         </div>
 
-        {archiveProjects.length > 5 ? (
+        {visibleArchive.length === 0 ? (
+          <div className="project-empty-state" role="status" aria-live="polite">
+            <p>No projects match the selected category.</p>
+            <button
+              type="button"
+              className="project-filter-btn"
+              onClick={() => setActiveCategory(ALL_CATEGORY)}
+            >
+              Reset filter
+            </button>
+          </div>
+        ) : (
+          <div className="project-list" role="list">
+            {visibleArchive.map((project, index) => (
+              <Link
+                key={project.slug}
+                to={`/projects/${project.slug}`}
+                className="project-list-row"
+                data-stagger={index}
+                role="listitem"
+              >
+                <div className="project-row-body">
+                  <h3>{project.title}</h3>
+                  <p>{project.oneLiner}</p>
+                  <div className="project-row-tags">
+                    {project.tech.slice(0, 3).map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </div>
+                </div>
+                <span className="project-row-arrow" aria-hidden="true">
+                  View →
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {activeCategory === ALL_CATEGORY && filteredArchive.length > 5 ? (
           <button
             type="button"
             className="archive-toggle"

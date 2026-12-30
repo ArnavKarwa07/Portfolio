@@ -31,11 +31,11 @@ function SiteHeader({ theme, onToggleTheme }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    const closeOnPointerDown = (event) => {
-      if (!menuOpen) {
-        return;
-      }
+    if (!menuOpen) {
+      return undefined;
+    }
 
+    const closeOnPointerDown = (event) => {
       const target = event.target;
       const clickedHeader = headerRef.current?.contains(target);
       const clickedToggle = menuToggleRef.current?.contains(target);
@@ -48,6 +48,7 @@ function SiteHeader({ theme, onToggleTheme }) {
     const closeOnEscape = (event) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
+        menuToggleRef.current?.focus();
       }
     };
 
@@ -65,8 +66,14 @@ function SiteHeader({ theme, onToggleTheme }) {
   return (
     <header className="site-header" ref={headerRef}>
       <div className="site-header-inner">
-        <NavLink to="/" className="brand-mark">
-          <span className="brand-initial">AK</span>
+        <NavLink
+          to="/"
+          className="brand-mark"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="brand-initial" aria-hidden="true">
+            AK
+          </span>
           <span className="brand-text">Arnav Karwa</span>
         </NavLink>
 
@@ -79,22 +86,27 @@ function SiteHeader({ theme, onToggleTheme }) {
           aria-expanded={menuOpen}
           aria-controls="site-nav"
         >
-          <span />
-          <span />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
         </button>
 
-        <nav id="site-nav" className={`site-nav ${menuOpen ? "is-open" : ""}`}>
+        <nav
+          id="site-nav"
+          className={`site-nav ${menuOpen ? "is-open" : ""}`}
+          aria-label="Primary navigation"
+        >
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === "/"}
               className={({ isActive }) =>
                 `nav-link ${isActive ? "is-active" : ""}`
               }
               onClick={() => setMenuOpen(false)}
             >
               <span className="nav-text">{item.label}</span>
-              <span className="nav-active-indicator" />
+              <span className="nav-active-indicator" aria-hidden="true" />
             </NavLink>
           ))}
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 function getStartTimestamp(range) {
@@ -18,30 +18,94 @@ function getStartTimestamp(range) {
 }
 
 function ExperienceTimeline({ items }) {
-  const sortedItems = [...items].sort(
-    (a, b) => getStartTimestamp(b.dates) - getStartTimestamp(a.dates),
+  const sortedItems = useMemo(
+    () =>
+      [...items].sort(
+        (a, b) => getStartTimestamp(b.dates) - getStartTimestamp(a.dates),
+      ),
+    [items],
   );
   const [activeIndex, setActiveIndex] = useState(null);
   const timelineWrapRef = useRef(null);
   const nodeRefs = useRef([]);
+  const triggerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const dialogRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const active = activeIndex === null ? null : sortedItems[activeIndex];
+
+  const openModal = (index, triggerEl) => {
+    triggerRef.current = triggerEl || nodeRefs.current[index] || null;
+    setActiveIndex(index);
+  };
 
   const closeModal = () => setActiveIndex(null);
 
   useEffect(() => {
     if (activeIndex === null) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
       return undefined;
     }
+
+    wasOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         closeModal();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        return;
+      }
+
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getClientRects().length > 0);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey) {
+        if (
+          document.activeElement === first ||
+          !dialog.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (
+        document.activeElement === last ||
+        !dialog.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [activeIndex]);
@@ -97,29 +161,35 @@ function ExperienceTimeline({ items }) {
   const modal = active ? (
     <div className="experience-modal-backdrop" onClick={closeModal}>
       <article
+        ref={dialogRef}
         key={`${active.company}-${active.role}`}
         className="timeline-detail-card"
         role="dialog"
         aria-modal="true"
-        aria-label={`${active.company} experience details`}
+        aria-labelledby="exp-modal-title"
+        aria-describedby="exp-modal-desc"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <button
+          ref={closeBtnRef}
           type="button"
           className="experience-modal-close"
           onClick={closeModal}
           aria-label="Close details"
         >
-          ×
+          <span aria-hidden="true">×</span>
         </button>
 
         <p className="timeline-modal-kicker">Experience Node</p>
-        <h3>{active.company}</h3>
+        <h3 id="exp-modal-title">{active.company}</h3>
         <p className="timeline-modal-role">
           {active.role} / {active.dates}
         </p>
 
-        <p className="timeline-detail-intro">{active.details.description}</p>
+        <p id="exp-modal-desc" className="timeline-detail-intro">
+          {active.details.description}
+        </p>
         <ul className="timeline-detail-list">
           {active.details.contributions.map((contribution) => (
             <li key={contribution}>{contribution}</li>
@@ -163,24 +233,31 @@ function ExperienceTimeline({ items }) {
       <div className="timeline-rail" />
       <div
         className="timeline-nodes"
-        role="list"
         style={{ "--timeline-count": sortedItems.length }}
       >
         {sortedItems.map((item, index) => (
           <button
             key={`${item.company}-${item.role}`}
             type="button"
-            role="listitem"
             className={`timeline-node ${index % 2 === 0 ? "is-upper" : "is-lower"} ${index === activeIndex ? "is-active" : ""}`}
+            aria-haspopup="dialog"
+            aria-label={`View details for ${item.company}, ${item.role}`}
             ref={(element) => {
               nodeRefs.current[index] = element;
             }}
-            onClick={() => setActiveIndex(index)}
+            onClick={(event) => openModal(index, event.currentTarget)}
           >
             <span className="timeline-node-card">
-              <span className="timeline-company">{item.company}</span>
+              <span className="timeline-company">
+                {item.shortCompany || item.company}
+              </span>
               <span className="timeline-role">{item.role}</span>
-              <span className="timeline-dates">{item.dates}</span>
+              <span className="timeline-meta-row">
+                <span className="timeline-dates">{item.dates}</span>
+              </span>
+              <span className="timeline-affordance" aria-hidden="true">
+                Details ↗
+              </span>
             </span>
           </button>
         ))}

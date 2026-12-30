@@ -1,22 +1,27 @@
 import { experienceItems } from "../data/experienceData";
+import { personal } from "../data/personalData";
 import ExperienceTimeline from "../components/ExperienceTimeline";
 
 function ExperiencePage() {
+  const internshipCount = experienceItems.filter((item) =>
+    item.role.toLowerCase().includes("intern"),
+  ).length;
+
   const highlights = [
     {
       title: "Years Building",
       value: "2+",
-      note: "Hands-on delivery across full-stack, AI, and product builds.",
+      note: "Hands-on delivery across AI engineering, CV, backend, and full-stack.",
     },
     {
       title: "Internships",
-      value: "3",
-      note: "Harbinger, LegitReach, and IAM with measurable outcomes.",
+      value: String(internshipCount),
+      note: "bizAmica, LegitReach, Harbinger, and IAM with measurable outcomes.",
     },
     {
       title: "Community",
-      value: "10k+",
-      note: "Built and scaled an active community with 30+ meetups.",
+      value: "23k+",
+      note: "Built and scaled an active community with 45+ meetups.",
     },
   ];
 
@@ -44,6 +49,45 @@ function ExperiencePage() {
             <span>{item.note}</span>
           </article>
         ))}
+      </section>
+
+      <section
+        className="outcomes-grid"
+        aria-label="Education and certifications"
+      >
+        <article className="case-card">
+          <h2>Education</h2>
+          <p>
+            <strong>{personal.education.institution}</strong> —{" "}
+            {personal.education.location}
+          </p>
+          <p>{personal.education.degree}</p>
+          <p>
+            CGPA: {personal.education.cgpa} · {personal.education.dates}
+          </p>
+        </article>
+        <article className="case-card">
+          <h2>Certifications</h2>
+          <ul>
+            {personal.certifications.map((cert) => (
+              <li key={cert.title}>
+                {cert.title} — {cert.date}
+              </li>
+            ))}
+          </ul>
+          {personal.certificationsUrl ? (
+            <div className="preview-actions">
+              <a
+                href={personal.certificationsUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View certificates on Google Drive (opens in a new tab)"
+              >
+                View Certificates <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          ) : null}
+        </article>
       </section>
     </div>
   );
